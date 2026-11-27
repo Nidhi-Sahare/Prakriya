@@ -2,6 +2,8 @@
 
 Prakriya turns furniture manuals into editable assembly plans and guides you through each approved step. It saves the manual, page diagrams, plan, and session history to a local workspace so you can pick up where you left off.
 
+[Try Prakriya live on Railway](https://prakriya-production.up.railway.app/)
+
 ## What you can do
 
 - Upload PDF manuals or images, inspect the extracted text and diagrams, and link steps to the original pages.
