@@ -1,0 +1,62 @@
+# Python and JavaScript environments
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+node_modules/
+
+# Builds and test output
+/dist/
+/build/
+/frontend/dist/
+coverage/
+.coverage*
+htmlcov/
+test-results/
+playwright-report/
+*.log
+
+# Runtime and research data
+/data/
+/uploads/
+/runs/
+/exports/
+/artifacts/
+*.sqlite
+*.sqlite3
+*.sqlite-*
+*.sqlite3-*
+*.db
+*.db-wal
+*.db-shm
+*.blob
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+*.zip
+*.tar.gz
+
+# Local configuration and credentials
+.env
+.env.*
+!.env.example
+.railway/
+*.pem
+*.key
+*.pfx
+*.p12
+
+# Editors, OS and temporary files
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+*.bak
+*.tmp
+*.swp
+*~

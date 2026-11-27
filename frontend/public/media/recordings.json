@@ -1,0 +1,32 @@
+{
+  "side-table": {
+    "video": "/media/lack-side-table-dev3.mp4",
+    "poses": "/media/lack-side-table-dev3.poses.json",
+    "source": "IKEA ASM reference footage · LACK side table · dev3",
+    "reference": {
+      "dataset": "https://ikeaasm.github.io/",
+      "license": "https://creativecommons.org/licenses/by-nc/4.0/",
+      "credit": "IKEA ASM by Yizhak Ben-Shabat, Xin Yu, Fatemehsadat Saleh, Dylan Campbell, Cristian Rodriguez-Opazo, Hongdong Li, and Stephen Gould (ANU / ACRV). Video resized and transcoded at a lower frame rate. Thumbnail extracted and resized from the bundled video."
+    }
+  },
+  "shoe-rack": {},
+  "bookshelf": {},
+  "coffee-table": {
+    "video": "/media/lack-coffee-table-dev3.mp4",
+    "source": "IKEA ASM reference footage · LACK coffee table · 0001_black_floor_01_01_2019_08_14_15_22 · dev3",
+    "reference": {
+      "dataset": "https://ikeaasm.github.io/",
+      "license": "https://creativecommons.org/licenses/by-nc/4.0/",
+      "credit": "IKEA ASM by Yizhak Ben-Shabat, Xin Yu, Fatemehsadat Saleh, Dylan Campbell, Cristian Rodriguez-Opazo, Hongdong Li, and Stephen Gould (ANU / ACRV). Excerpt from 1:25 to 1:55, cropped and transcoded. Thumbnail extracted and resized from the bundled video."
+    }
+  },
+  "drawer": {
+    "video": "/media/kallax-drawer-dev3.mp4",
+    "source": "IKEA ASM reference footage · KALLAX drawer · 0001_black_table_02_01_2019_08_16_14_00 · dev3",
+    "reference": {
+      "dataset": "https://ikeaasm.github.io/",
+      "license": "https://creativecommons.org/licenses/by-nc/4.0/",
+      "credit": "IKEA ASM by Yizhak Ben-Shabat, Xin Yu, Fatemehsadat Saleh, Dylan Campbell, Cristian Rodriguez-Opazo, Hongdong Li, and Stephen Gould (ANU / ACRV). Excerpt from 0:08 to 0:37, cropped and transcoded. Thumbnail extracted and resized from the bundled video."
+    }
+  }
+}

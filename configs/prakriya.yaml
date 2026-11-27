@@ -1,0 +1,62 @@
+# Prakriya product configuration (standalone). Paths are relative to the project root unless absolute.
+
+storage:
+  data_dir: data/prakriya               # default base directory for SQLite and project media
+  project_files: null                   # optional directory override; defaults to <data_dir>/projects
+  session_db: null                      # optional path override; defaults to <data_dir>/sessions.sqlite3
+
+model:
+  models_dir: models                    # optional model-card metadata for GET /api/models
+
+assembly:                               # assembly engine thresholds; every value can be overridden per session
+  min_confidence: 0.5                   # observations below this are "low confidence": recorded, never credited
+  min_tracking_quality: 0.5             # observations below this are ignored for matching
+  ambiguity_margin: 0.15                # top - runner-up below this = ambiguous: recorded, never credited
+  min_run_observations: 3               # consecutive same-verb observations that form ONE occurrence of an action
+  correction_min_run_observations: 8    # a mismatching action must be sustained this long before any correction
+  max_gap_s: 1.0                        # a run survives this long without a matching observation
+  guidance_cooldown_s: 8.0              # the same kind of spoken feedback is not repeated within this time
+  unclear_notice_s: 4.0                 # unclear observations for this long -> "I couldn't identify that"
+  low_tracking_notice_s: 3.0            # poor pose tracking for this long -> ask for a better view
+  stuck_after_s: 45.0                   # no credited progress for this long -> offer to repeat the instruction
+  confirm_reprompt_s: 20.0              # re-ask for confirmation after this long
+  undo_depth: 50
+  max_logged_observations: 5000
+  max_batch: 1000                       # observations accepted per API request
+
+manual:
+  max_file_bytes: 20971520
+  max_request_bytes: 50331648
+  max_upload_files: 8
+  max_project_files: 12
+  max_pdf_pages: 40
+  ocr_min_characters: 25
+
+ocr:
+  enabled: true
+  executable: tesseract
+  language: eng
+  timeout_s: 20
+
+llm:
+  provider: ollama
+  host: http://127.0.0.1:11434
+  text_model: null
+  vision_model: null
+  timeout_s: 120
+  max_vision_pages: 16
+  max_context_chars: 50000
+
+voice:                                  # used from Unit 5
+  tts_engine: null
+  stt_engine: null
+
+server:
+  host: 127.0.0.1
+  port: 8000
+  cors_origins: ["http://localhost:5173", "http://127.0.0.1:5173"]
+
+vision:
+  enabled: true
+  model_bundle: models/stepsense_v1      # local StepSense PAPNet export; requires CPU PyTorch
+  cache_db: null                        # defaults to video-cache.sqlite3 next to the session database

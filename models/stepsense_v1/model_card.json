@@ -1,0 +1,53 @@
+{
+  "name": "stepsense_v1",
+  "experiment": "full",
+  "variant": "papnet",
+  "ensemble_size": 5,
+  "config_file": null,
+  "synthetic_training_data": false,
+  "task_vocab": [
+    "Kallax_Shelf_Drawer",
+    "Lack_Coffee_Table",
+    "Lack_Side_Table",
+    "Lack_TV_Bench"
+  ],
+  "videos": {
+    "train": 212,
+    "val": 42,
+    "test": 117
+  },
+  "test_progress_mae_vs_proxy": {
+    "mean": 0.09048210728055273,
+    "lo": 0.07961671680081686,
+    "hi": 0.10321600006014257,
+    "n": 117
+  },
+  "test_paired_vs_frame_count": {
+    "mean": -0.026297316015477985,
+    "lo": -0.04147299483815045,
+    "hi": -0.011416235430554563,
+    "n": 117
+  },
+  "evaluation_split": {
+    "scheme": "env",
+    "source": "official split files",
+    "train_test_person_overlap_count": 14
+  },
+  "human_label_agreement": null,
+  "notes": "Progress is estimated from upper-body pose and measured against a label-derived procedural-progress proxy. It does not verify step completion, part identity, physical correctness, or safety. Model inference is limited to the listed task categories. The reported environment split shares person IDs across train and test and does not establish subject-disjoint generalization. The supplied evaluation does not report agreement against human labels.",
+  "provenance": {
+    "model_card": "Reconstructed from the supplied full-run experiment and results.",
+    "archive": "Prakriya-Model-Transfer.zip",
+    "archive_sha256": "69214fc35ed483ca6397349bf559c1ad9ecc160be93fc7e3273fbe82a95d80a1",
+    "experiment_file": "research-evidence/experiment.json",
+    "results_file": "research-evidence/results.json",
+    "bundle_file_sha256": {
+      "seed_0.pt": "061cceb9229604a7f9e37afe382c1a096f27f6e1d704248186cb387f79ef56a3",
+      "seed_1.pt": "b6d1b52e411b54c1fc65076618a5d506043845b821013653fa6ea65c5d0e0b6d",
+      "seed_2.pt": "7d4adef0fb98d7ba64781d459dc680f2976d5f00b383375e371d4703efcfec5b",
+      "seed_3.pt": "4cd4a3b11b5d35df2d7c773825916bdf57a25ea86444231f0513c481223c8ae5",
+      "seed_4.pt": "5ac191139e3ad458897318f0c19b431fdb4333724ad2fe5dabacd974e0a9092f",
+      "calibration.json": "6140808b1c163b3200d8ef36dcd2d707b9550786285724e026ddf2117059b9fe"
+    }
+  }
+}

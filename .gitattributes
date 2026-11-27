@@ -1,0 +1,2 @@
+# Preserve the original calibration bytes for the documented bundle checksum.
+models/stepsense_v1/calibration.json -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol

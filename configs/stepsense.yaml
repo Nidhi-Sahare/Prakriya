@@ -1,0 +1,127 @@
+# StepSense default configuration (full experimental mode).
+# Every key here is read somewhere in the code base; unknown override keys raise an error.
+
+paths:
+  dataset_root: data/ikea_asm        # where the official IKEA ASM archives are extracted
+  cache_dir: data/cache              # preprocessed pose/label cache (created by scripts/preprocess.py)
+  runs_dir: runs                     # training runs, checkpoints, logs, evaluation outputs
+  models_dir: models                 # exported model ensembles used by the application
+
+dataset:
+  camera: dev3                       # camera used by the official action benchmarks
+  source_fps: 25.0                   # frame rate assumed by the official statistics scripts
+  frame_stride: 4                    # keep every 4th frame -> 6.25 fps analysis rate
+  # Candidate pose prediction folders (relative to <scan>/<camera>/predictions/pose2d/), tried in order.
+  # These names come from the official code (action/IKEAActionDataset.py, human_pose/keypointrcnn.py).
+  pose_dirs: [keypoint_rcnn_ft_all, keypoint_rcnn, keypoint_rcnn_ft, openpose_pytorch_ft_all, openpose]
+  segments_filename: gt_segments.json        # ActivityNet-style action segments (official export format)
+  db_filename: ikea_annotation_db_full       # official SQLite annotation database
+  image_center: [960.0, 540.0]               # 1920x1080 frames (official person-selection heuristic)
+  min_person_bbox_area: 20000.0
+  conf_threshold: 0.3                # joint confidence threshold after the per-format transform
+  max_interp_gap_s: 1.0              # interpolate missing joints across gaps up to this length
+  min_valid_fraction: 0.3            # drop videos whose upper body is visible in fewer frames than this
+  # Calibration-id -> environment mapping copied from the official toolbox/split_data_train_test_v2.py
+  env_map:
+    env1: [1, 2]
+    env2: [4, 5]
+    env3: [6, 7]
+    env4: [8]
+    env5: [9, 10, 11]
+  fallback_test_envs: [env2, env4]   # official script's test environments, used only if split files are missing
+  max_videos: null                   # cap on videos (quick mode); null = all
+
+labels:
+  verbs: [none, align, attach, flip, insert, lay down, other, pick up, position, push, rotate, slide, spin, tighten]
+  connective_verbs: [attach, insert, slide, spin, tighten]
+  background_labels: [NA, na, none, background]
+
+splits:
+  scheme: env                        # env | subject | furniture
+  heldout_furniture: null            # required when scheme == furniture
+  val_fraction_subjects: 0.15        # validation = subject-held-out part of the training pool
+  subject_test_fraction: 0.25        # used by scheme == subject
+  seed: 13
+
+augment:
+  enabled: true
+  loop_prob: 0.5
+  max_loops: 2
+  loop_min_s: 2.0
+  loop_max_s: 12.0
+  crossfade_s: 0.5
+  loop_speed_jitter: 0.1
+  stretch_prob: 0.5
+  stretch_range: [0.7, 1.4]
+  noise_std: 0.01
+  joint_dropout: 0.05
+
+model:
+  name: papnet                       # papnet | gru_baseline
+  num_joints: 9
+  in_channels: 5
+  spatial: gcn                       # gcn | mlp   (ablation)
+  gcn_channels: [32, 64]
+  hidden: 64
+  tcn_layers: 6
+  tcn_kernel: 3
+  use_gru: true
+  progress_head: cumulative          # cumulative | direct   (ablation)
+  use_task_conditioning: true        # (ablation)
+  dropout: 0.1
+  drop_joints: []                    # e.g. [7, 8] removes both hips (ablation)
+
+loss:
+  verb_weight: 0.5                   # 0 disables verb supervision (ablation)
+
+training:
+  epochs: 100
+  batch_size: 8
+  lr: 0.001
+  weight_decay: 0.0001
+  grad_clip: 1.0
+  patience: 20
+  min_epochs: 30                     # early stopping cannot trigger before this epoch
+  num_threads: 0                     # 0 = let PyTorch decide
+  seeds: [0, 1, 2, 3, 4]
+  deterministic: true
+
+analysis:
+  window_s: 6.0
+  progress_eps: 0.01                 # minimum progress gain per window to count as advancing
+  motion_threshold: 0.15             # default; overwritten by calibration on the validation split
+  similarity_threshold: 0.92         # default; overwritten by calibration on the validation split
+  repeat_window_s: 3.0
+  history_s: 90.0
+  min_gap_s: 4.0                     # a match must be at least this far in the past
+  min_stall_s: 6.0
+  min_repeat_s: 3.0
+  recovery_window_s: 15.0
+  low_quality_threshold: 0.5         # fraction of observed upper-body joints
+  high_uncertainty: 0.1              # ensemble std of progress
+
+evaluation:
+  loops_per_video: 3
+  loop_len_s: 12.0
+  stretch_factor: 2.0
+  bootstrap: 1000
+  iou_threshold: 0.3
+  long_gap_quantile: 0.9
+  plots_max_videos: 6
+  ablation_seeds: 3                  # seeds per ablation variant in full mode
+  motion_quantile: 0.2               # idle threshold = this quantile of validation motion energy
+  eps_grid: [0.002, 0.005, 0.01, 0.02, 0.03, 0.05]
+  similarity_grid: [0.8, 0.85, 0.88, 0.9, 0.92, 0.94, 0.96]
+
+inference:
+  target_fps: 6.25
+  max_video_minutes: 15.0
+  max_frame_side: 960
+  conf_threshold: 0.5
+  min_detection_confidence: 0.5
+  model_complexity: 1
+  min_person_fraction: 0.1           # below this: error (no person)
+  low_person_fraction: 0.5           # below this: low-confidence warning
+  strip_fps: 2.0
+  strip_width: 360
+  max_inline_video_mb: 150

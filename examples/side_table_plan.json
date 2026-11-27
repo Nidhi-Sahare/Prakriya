@@ -1,0 +1,24 @@
+{
+  "plan_id": "example-side-table",
+  "product": "Example side table (hand-written for the simulator)",
+  "source_file": "none: written by hand",
+  "review_status": "approved",
+  "parts": [
+    {"id": "T", "name": "table top", "quantity": 1},
+    {"id": "L", "name": "leg", "quantity": 4}
+  ],
+  "hardware": [{"id": "S", "name": "leg fitting", "quantity": 4}],
+  "tools": [],
+  "steps": [
+    {"step_id": 1, "instruction": "Lay the table top face down on a soft surface.", "parts": ["T"],
+     "expected_actions": [{"verb": "pick up"}, {"verb": "lay down"}], "source_pages": [2]},
+    {"step_id": 2, "instruction": "Hold a leg against the corner plate and line up the thread.", "parts": ["L"],
+     "expected_actions": [{"verb": "align"}], "prerequisites": [1], "source_pages": [3]},
+    {"step_id": 3, "instruction": "Screw each of the four legs into its corner plate until tight.",
+     "parts": ["L"], "hardware": ["S"], "repeat_count": 4,
+     "expected_actions": [{"verb": "spin", "alternatives": ["tighten"]}], "prerequisites": [2],
+     "warnings": ["Do not overtighten."], "source_pages": [3, 4]},
+    {"step_id": 4, "instruction": "Turn the table upright.", "parts": ["T"],
+     "expected_actions": [{"verb": "flip"}], "prerequisites": [3], "source_pages": [5]}
+  ]
+}
