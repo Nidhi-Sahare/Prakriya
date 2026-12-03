@@ -14,7 +14,7 @@ class CausalBlock(nn.Module):
         self.pointwise = nn.Conv1d(channels, channels, 1)
         self.drop = nn.Dropout(dropout)
 
-    def forward(self, x: torch.Tensor) -> torch.Tensor:          # (B, C, T)
+    def forward(self, x: torch.Tensor) -> torch.Tensor:  # (B, C, T)
         h = self.conv(F.pad(x, (self.pad, 0)))
         h = self.pointwise(self.drop(F.gelu(h)))
         return x + h
@@ -27,7 +27,7 @@ class CausalTCN(nn.Module):
         self.norm = nn.LayerNorm(channels)
         self.receptive_field = 1 + (kernel - 1) * sum(2 ** i for i in range(layers))
 
-    def forward(self, x: torch.Tensor) -> torch.Tensor:          # (B, T, C) -> (B, T, C)
+    def forward(self, x: torch.Tensor) -> torch.Tensor:  # (B, T, C) -> (B, T, C)
         h = x.transpose(1, 2)
         for block in self.blocks:
             h = block(h)

@@ -95,7 +95,7 @@ def build_router(store: SessionStore) -> APIRouter:
         except PlanError as e:
             raise HTTPException(422, detail={"code": e.code, "message": e.message,
                                              "issues": [i.model_dump() for i in e.issues]})
-        except ValueError as e:                        # bad config override
+        except ValueError as e:  # bad config override
             raise HTTPException(422, detail={"code": "invalid_config", "message": str(e)})
         except OverflowError as e:
             raise HTTPException(429, detail={"code": "too_many_sessions", "message": str(e)})

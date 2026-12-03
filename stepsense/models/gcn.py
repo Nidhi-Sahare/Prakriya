@@ -21,7 +21,7 @@ class GraphConv(nn.Module):
         self.res = nn.Linear(in_channels, out_channels) if in_channels != out_channels else nn.Identity()
         self.norm = nn.LayerNorm(out_channels)
 
-    def forward(self, x: torch.Tensor) -> torch.Tensor:          # x: (N, J, C)
+    def forward(self, x: torch.Tensor) -> torch.Tensor:  # x: (N, J, C)
         A = self.A + self.B if self.B is not None else self.A
         N, J, _ = x.shape
         h = self.lin(x).view(N, J, self.K, self.out_channels)
@@ -49,7 +49,7 @@ class GCNSpatialEncoder(nn.Module):
         self.score = nn.Linear(c_in, 1)
         self.out_channels = c_in
 
-    def forward(self, x: torch.Tensor) -> torch.Tensor:          # x: (N, J, C) -> (N, H)
+    def forward(self, x: torch.Tensor) -> torch.Tensor:  # x: (N, J, C) -> (N, H)
         joint_mask = x[..., -1]
         h = x
         for layer in self.layers:

@@ -13,9 +13,9 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from prakriya.assembly import AssemblyEngine          # noqa: E402
-from prakriya.assembly.simulation import Timeline     # noqa: E402
-from prakriya.schemas import AssemblyPlan             # noqa: E402
+from prakriya.assembly import AssemblyEngine  # noqa: E402
+from prakriya.assembly.simulation import Timeline  # noqa: E402
+from prakriya.schemas import AssemblyPlan  # noqa: E402
 
 
 def say(prefix: str, g) -> None:

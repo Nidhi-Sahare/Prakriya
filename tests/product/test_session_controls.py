@@ -22,7 +22,7 @@ def st(e, sid=None):
     return e.core.steps[sid or e.core.current_step_id].state
 
 
-# ---- 12, 15, 16: confirm -> next step -> end of plan ---------------------------------------------------------
+# Confirming steps and finishing the plan
 def test_confirm_completes_the_step_and_activates_the_next():
     e, _ = at_complete()
     r = e.confirm()
@@ -48,21 +48,21 @@ def test_observations_after_completion_are_ignored():
     assert not any(o.accepted for o in out) and out[0].decision == "ignored_completed"
 
 
-# ---- 13: reject -------------------------------------------------------------------------------------------
+# Reject
 def test_reject_returns_to_active_and_clears_the_evidence():
     e, t = at_complete()
     r = e.reject()
     assert st(e) == T.ACTIVE and e.core.steps[1].counts == [0] and e.core.current_step_id == 1
     assert r.guidance.kind.value == "completion_rejected" and "keep working" in r.guidance.message
-    feed(e, t.idle(0.6).add("attach", 1.0))                     # needs fresh evidence
+    feed(e, t.idle(0.6).add("attach", 1.0))  # needs fresh evidence
     assert st(e) == T.APPEARS_COMPLETE
 
 
 def test_reject_does_not_let_the_old_run_recomplete_the_step():
     e, t = at_complete()
-    feed(e, t.add("attach", 0.0001))                            # the run is still in progress
+    feed(e, t.add("attach", 0.0001))  # the run is still in progress
     e.reject()
-    feed(e, t.add("attach", 2.0))                               # same continuing run
+    feed(e, t.add("attach", 2.0))  # same continuing run
     assert st(e) == T.ACTIVE
 
 
@@ -74,7 +74,7 @@ def test_reject_on_a_manual_step_keeps_it_awaiting_confirmation():
     assert e.core.current_step_id == 2
 
 
-# ---- next ---------------------------------------------------------------------------------------------------
+# Next
 def test_next_is_a_confirm_alias_and_refuses_unfinished_steps():
     e = started(two_steps())
     with pytest.raises(InvalidTransition) as ei:
@@ -93,7 +93,7 @@ def test_confirm_refused_while_the_step_is_merely_active():
     assert ei.value.code == "step_not_ready"
 
 
-# ---- 17: back ---------------------------------------------------------------------------------------------
+# Back
 def test_back_reopens_the_previous_step_and_clears_both_steps_evidence():
     e, t = at_complete()
     e.confirm()
@@ -120,7 +120,7 @@ def test_back_from_a_completed_session_reopens_the_last_step():
     assert e.status == S.ACTIVE and e.core.current_step_id == 1 and st(e) == T.ACTIVE
 
 
-# ---- 18: undo ---------------------------------------------------------------------------------------------
+# Undo
 def test_undo_reverts_a_confirmation():
     e, _ = at_complete()
     e.confirm()
@@ -132,14 +132,14 @@ def test_undo_reverts_a_confirmation():
 
 def test_undo_reverts_a_credit_and_the_same_run_cannot_recredit():
     e = started(plan(step(1, "attach")))
-    t = tl().add("attach", 0.5)                                  # 3 observations -> credited
+    t = tl().add("attach", 0.5)  # 3 observations -> credited
     feed(e, t)
     assert st(e) == T.APPEARS_COMPLETE
     e.undo()
     assert e.core.steps[1].counts == [0] and st(e) == T.ACTIVE
-    feed(e, t.add("attach", 3.0))                                # the SAME continuing run
+    feed(e, t.add("attach", 3.0))  # the SAME continuing run
     assert e.core.steps[1].counts == [0]
-    feed(e, t.idle(0.6).add("attach", 1.0))                      # a genuinely new run
+    feed(e, t.idle(0.6).add("attach", 1.0))  # a genuinely new run
     assert st(e) == T.APPEARS_COMPLETE
 
 
@@ -183,7 +183,7 @@ def test_undo_depth_is_bounded():
     assert len(e.undo_stack) == 2
 
 
-# ---- 19: skip with warning -----------------------------------------------------------------------------------
+# Skip with warning
 def test_skip_without_acknowledgement_only_warns():
     e = started(two_steps())
     r = e.skip()
@@ -218,10 +218,10 @@ def test_skip_allowed_on_a_manual_step():
     assert e.skip(acknowledge=True).applied
 
 
-# ---- 20: pause / resume ----------------------------------------------------------------------------------
+# Pause and resume
 def test_pause_ignores_observations_and_resume_restarts_cleanly():
     e = started(plan(step(1, "attach")))
-    t = tl().add("attach", 0.3)                                   # a run in progress (2 observations)
+    t = tl().add("attach", 0.3)  # a run in progress (2 observations)
     feed(e, t)
     e.pause()
     assert e.status == S.PAUSED
@@ -231,7 +231,7 @@ def test_pause_ignores_observations_and_resume_restarts_cleanly():
     r = e.resume()
     assert e.status == S.ACTIVE and "Resuming" in r.guidance.message
     feed(e, t.add("attach", 1.0))
-    assert st(e) == T.APPEARS_COMPLETE                            # the pre-pause run did not carry over
+    assert st(e) == T.APPEARS_COMPLETE  # the pre-pause run did not carry over
 
 
 def test_paused_session_refuses_progress_commands():
@@ -250,7 +250,7 @@ def test_resume_when_not_paused_is_refused():
         started().resume()
 
 
-# ---- 21: reset ---------------------------------------------------------------------------------------------
+# Reset
 def test_reset_clears_progress_logs_and_allows_a_fresh_start():
     e, t = at_complete()
     e.confirm()
@@ -270,7 +270,7 @@ def test_reset_works_from_idle_active_paused_and_completed():
         assert e.reset().applied and e.status == S.IDLE
 
 
-# ---- 22: repeat ------------------------------------------------------------------------------------------
+# Repeat
 def test_repeat_restates_the_instruction_with_warnings_and_remaining_actions_without_changing_state():
     e = started(plan(step(1, "pick up", "align", instruction="Pick up and align.", warnings=["Sharp edge."])))
     feed(e, tl().add("pick up", 1.0))
@@ -286,7 +286,7 @@ def test_repeat_in_the_confirmation_state_mentions_confirming():
     assert "Say confirm" in e.repeat().guidance.message
 
 
-# ---- 23: invalid transitions ------------------------------------------------------------------------------
+# Invalid transitions
 @pytest.mark.parametrize("op", ["confirm", "reject", "next", "back", "undo", "pause", "resume", "repeat"])
 def test_commands_before_start_are_refused(op):
     e = AssemblyEngine(two_steps())
@@ -325,7 +325,7 @@ def test_observation_timestamps_must_not_decrease():
         e.observe(tl().add("attach", 0.2).observations[0])
 
 
-# ---- state document ----------------------------------------------------------------------------------------
+# State document
 def test_state_document_describes_confirmation_and_limits():
     e, _ = at_complete()
     s = e.state()
