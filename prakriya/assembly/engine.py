@@ -19,16 +19,31 @@ from prakriya.assembly import guidance as G
 from prakriya.assembly.config import EngineConfig
 from prakriya.assembly.guidance import Guidance, GuidanceKind
 from prakriya.assembly.history import EventLog, ObservationLog, UndoStack
-from prakriya.assembly.matcher import (MatchKind, ObsClass, RunTracker, classify, is_trackable, match,
-                                       new_counts, satisfied, step_verbs)
+from prakriya.assembly.matcher import (
+    MatchKind,
+    ObsClass,
+    RunTracker,
+    classify,
+    is_trackable,
+    match,
+    new_counts,
+    satisfied,
+    step_verbs,
+)
 from prakriya.assembly.session import SessionCore, StepRecord, initial_core, step_summary
 from prakriya.manual.validator import validate_plan
 from prakriya.schemas import AssemblyPlan, Observation, PlanIssue, SessionStatus, Severity, Step, StepStatus
 
 WAITING = (StepStatus.APPEARS_COMPLETE, StepStatus.NEEDS_CONFIRMATION)
-COOLDOWN_KINDS = {GuidanceKind.ENCOURAGEMENT, GuidanceKind.CORRECTION_ORDER, GuidanceKind.CORRECTION_LATER_STEP,
-                  GuidanceKind.CORRECTION_UNRELATED, GuidanceKind.UNCLEAR, GuidanceKind.REQUEST_VIEW,
-                  GuidanceKind.FOCUS_SWITCH}
+COOLDOWN_KINDS = {
+    GuidanceKind.ENCOURAGEMENT,
+    GuidanceKind.CORRECTION_ORDER,
+    GuidanceKind.CORRECTION_LATER_STEP,
+    GuidanceKind.CORRECTION_UNRELATED,
+    GuidanceKind.UNCLEAR,
+    GuidanceKind.REQUEST_VIEW,
+    GuidanceKind.FOCUS_SWITCH,
+}
 
 
 class AssemblyError(Exception):

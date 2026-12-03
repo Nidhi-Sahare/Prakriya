@@ -30,13 +30,18 @@ class ObsClass(str, Enum):
 
 def classify(obs: Observation, cfg: EngineConfig) -> tuple[ObsClass, str]:
     if obs.tracking_quality < cfg.min_tracking_quality:
-        return ObsClass.LOW_TRACKING, (f"tracking quality {obs.tracking_quality:.2f} is below "
-                                       f"{cfg.min_tracking_quality:.2f}")
+        return (
+            ObsClass.LOW_TRACKING,
+            f"tracking quality {obs.tracking_quality:.2f} is below {cfg.min_tracking_quality:.2f}",
+        )
     if obs.confidence < cfg.min_confidence:
         return ObsClass.LOW_CONFIDENCE, f"confidence {obs.confidence:.2f} is below {cfg.min_confidence:.2f}"
     if obs.runner_up_confidence is not None and obs.confidence - obs.runner_up_confidence < cfg.ambiguity_margin:
-        return ObsClass.AMBIGUOUS, (f"'{obs.verb}' ({obs.confidence:.2f}) is within {cfg.ambiguity_margin:.2f} of "
-                                    f"'{obs.runner_up_verb}' ({obs.runner_up_confidence:.2f})")
+        return (
+            ObsClass.AMBIGUOUS,
+            f"'{obs.verb}' ({obs.confidence:.2f}) is within {cfg.ambiguity_margin:.2f} of "
+            f"'{obs.runner_up_verb}' ({obs.runner_up_confidence:.2f})",
+        )
     if obs.verb == "none":
         return ObsClass.IDLE, "confident: no action"
     if obs.verb == "other":
