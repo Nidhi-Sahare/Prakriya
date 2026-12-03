@@ -25,12 +25,12 @@ class NormalizationError(ValueError):
 
 @dataclass
 class NormalizedPose:
-    coords: np.ndarray      # (T, J, 2) float32, zero where mask == 0
-    mask: np.ndarray        # (T, J) float32, 1 = observed or interpolated
-    observed: np.ndarray    # (T, J) bool, directly observed
-    quality: np.ndarray     # (T,) float32, fraction of (non-dropped) joints directly observed
-    center: np.ndarray      # (T, 2) pixel centre
-    scale: float            # pixels per body unit
+    coords: np.ndarray  # (T, J, 2) float32, zero where mask == 0
+    mask: np.ndarray  # (T, J) float32, 1 = observed or interpolated
+    observed: np.ndarray  # (T, J) bool, directly observed
+    quality: np.ndarray  # (T,) float32, fraction of (non-dropped) joints directly observed
+    center: np.ndarray  # (T, 2) pixel centre
+    scale: float  # pixels per body unit
     scale_source: str
 
 

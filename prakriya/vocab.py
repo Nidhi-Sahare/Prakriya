@@ -54,7 +54,7 @@ def normalize_action(text: str) -> list[str]:
     for phrase, pat in _PATTERNS:
         for m in pat.finditer(low):
             if any(m.start() < e and s < m.end() for s, e in used):
-                continue                      # already covered by a longer phrase
+                continue  # already covered by a longer phrase
             used.append((m.start(), m.end()))
             for rank, verb in enumerate(_SYNONYMS[phrase]):
                 hits.append((m.start() + rank * 1000, verb))

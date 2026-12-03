@@ -10,15 +10,15 @@ from __future__ import annotations
 import numpy as np
 
 JOINT_NAMES = [
-    "nose",            # 0
-    "left_shoulder",   # 1
+    "nose",  # 0
+    "left_shoulder",  # 1
     "right_shoulder",  # 2
-    "left_elbow",      # 3
-    "right_elbow",     # 4
-    "left_wrist",      # 5
-    "right_wrist",     # 6
-    "left_hip",        # 7
-    "right_hip",       # 8
+    "left_elbow",  # 3
+    "right_elbow",  # 4
+    "left_wrist",  # 5
+    "right_wrist",  # 6
+    "left_hip",  # 7
+    "right_hip",  # 8
 ]
 NUM_JOINTS = len(JOINT_NAMES)
 L_SHOULDER, R_SHOULDER, L_HIP, R_HIP = 1, 2, 7, 8
@@ -34,9 +34,9 @@ ROOT = 0  # graph root used for centripetal / centrifugal partitions
 
 # Source format -> index of each StepSense joint in that format.
 FORMAT_MAPS = {
-    "coco17": [0, 5, 6, 7, 8, 9, 10, 11, 12],        # keypoint R-CNN (IKEA ASM human_pose/joint_ids.py order)
-    "body25": [0, 5, 2, 6, 3, 7, 4, 12, 9],          # OpenPose BODY_25
-    "coco18": [0, 5, 2, 6, 3, 7, 4, 11, 8],          # OpenPose COCO-18
+    "coco17": [0, 5, 6, 7, 8, 9, 10, 11, 12],  # keypoint R-CNN (IKEA ASM human_pose/joint_ids.py order)
+    "body25": [0, 5, 2, 6, 3, 7, 4, 12, 9],  # OpenPose BODY_25
+    "coco18": [0, 5, 2, 6, 3, 7, 4, 11, 8],  # OpenPose COCO-18
     "mediapipe33": [0, 11, 12, 13, 14, 15, 16, 23, 24],  # MediaPipe Pose (33 landmarks)
 }
 FORMAT_BY_COUNT = {17: "coco17", 25: "body25", 18: "coco18", 33: "mediapipe33"}
@@ -90,9 +90,9 @@ def adjacency_partitions(num_joints: int = NUM_JOINTS, edges=EDGES, root: int = 
         for j in range(num_joints):
             if adj[i, j] == 0:
                 continue
-            if depth[j] > depth[i]:      # message flows toward the root
+            if depth[j] > depth[i]:  # message flows toward the root
                 a_in[i, j] = 1.0
-            else:                        # message flows away from the root (or same depth)
+            else:  # message flows away from the root (or same depth)
                 a_out[i, j] = 1.0
 
     def _norm(a: np.ndarray) -> np.ndarray:

@@ -27,7 +27,7 @@ class Strict(BaseModel):
 class Severity(str, Enum):
     NOTE = "note"
     WARNING = "warning"
-    BLOCKING = "blocking"      # the step cannot be tracked until the user resolves it
+    BLOCKING = "blocking"  # the step cannot be tracked until the user resolves it
 
 
 class Uncertainty(Strict):
@@ -117,9 +117,9 @@ class Step(Strict):
 
 
 class ReviewStatus(str, Enum):
-    DRAFT = "draft"            # straight from extraction
+    DRAFT = "draft"  # straight from extraction
     IN_REVIEW = "in_review"
-    APPROVED = "approved"      # the user accepted it for assembly
+    APPROVED = "approved"  # the user accepted it for assembly
 
 
 def _utcnow() -> str:
@@ -180,22 +180,22 @@ class AssemblyPlan(Strict):
         raise KeyError(step_id)
 
 
-# ---- runtime state (used by the assembly engine and the API) --------------------------------------------------
+# Runtime state shared by the assembly engine and API
 
 class SessionStatus(str, Enum):
     IDLE = "idle"
     ACTIVE = "active"
     PAUSED = "paused"
-    COMPLETED = "completed"       # every step confirmed or skipped by the user; NOT a physical verification
+    COMPLETED = "completed"  # every step confirmed or skipped by the user; NOT a physical verification
 
 
 class StepStatus(str, Enum):
     PENDING = "pending"
     ACTIVE = "active"
-    APPEARS_COMPLETE = "appears_complete"        # observed actions match the step; physically unverified
-    NEEDS_CONFIRMATION = "needs_confirmation"    # the engine cannot judge this step; the user must say when done
-    COMPLETED = "completed"                      # the user confirmed
-    SKIPPED = "skipped"                          # the user skipped it after a warning
+    APPEARS_COMPLETE = "appears_complete"  # observed actions match the step; physically unverified
+    NEEDS_CONFIRMATION = "needs_confirmation"  # the engine cannot judge this step; the user must say when done
+    COMPLETED = "completed"  # the user confirmed
+    SKIPPED = "skipped"  # the user skipped it after a warning
 
 
 class Observation(Strict):

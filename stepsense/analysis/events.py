@@ -25,7 +25,7 @@ import numpy as np
 from stepsense.analysis.similarity import repetition_scores, window_descriptors
 from stepsense.utils import format_time
 
-STATE_NAMES = ["idle", "progressing", "active_no_advance", "active"]   # "active" = progress unavailable
+STATE_NAMES = ["idle", "progressing", "active_no_advance", "active"]  # "active" = progress unavailable
 IDLE, PROGRESSING, ACTIVE_NO_ADVANCE, ACTIVE = range(4)
 BANNED_TERMS = ("frustrat", "confus", "fail", "injur", "angry", "anger", "stress", "struggl", "mistake",
                 "incompeten", "upset", "anxious", "anxiety", "lazy", "careless")

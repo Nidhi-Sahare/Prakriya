@@ -11,7 +11,7 @@ def state_of(e, sid=None):
     return e.core.steps[sid or e.core.current_step_id].state
 
 
-# ---- 1, 2: starting, invalid plans -------------------------------------------------------------------------
+# Starting sessions and rejecting invalid plans
 def test_start_activates_first_step_and_speaks_instruction():
     e = AssemblyEngine(basic_plan())
     assert e.status.value == "idle"
@@ -40,13 +40,13 @@ def test_observe_before_start_is_invalid():
     assert ei.value.code == "not_started"
 
 
-# ---- 3: correct action; 11: appears complete; 14: no premature advancement -----------------------------------
+# Correct actions and step confirmation
 def test_correct_action_credits_and_only_appears_complete():
     e = started(plan(step(1, "attach"), step(2, "flip", prerequisites=[1])))
     out = feed(e, tl().add("attach", 1.0))
     assert any(o.credited for o in out)
     assert state_of(e) == StepStatus.APPEARS_COMPLETE
-    assert e.core.current_step_id == 1                       # did NOT advance
+    assert e.core.current_step_id == 1  # did NOT advance
     assert "appears to be finished" in e.core.guidance.message
     assert "can't check the result physically" in e.core.guidance.message
 
@@ -74,10 +74,10 @@ def test_confirmation_is_reprompted_after_the_configured_time():
     t = tl().add("attach", 1.0)
     feed(e, t)
     out = feed(e, t.idle(12.0))
-    assert guidance_kinds(out).count("ask_confirm") == 2       # at 5s and at 10s of waiting
+    assert guidance_kinds(out).count("ask_confirm") == 2  # at 5s and at 10s of waiting
 
 
-# ---- 4: incorrect action; sustained evidence required -------------------------------------------------------
+# Corrections require sustained evidence
 def test_sustained_unrelated_action_is_corrected_with_hedged_wording():
     e = started(plan(step(1, "attach"), step(2, "flip", prerequisites=[1])))
     out = feed(e, tl().add("rotate", 1.6))
@@ -89,7 +89,7 @@ def test_sustained_unrelated_action_is_corrected_with_hedged_wording():
 
 def test_brief_mismatch_gets_no_correction():
     e = started(plan(step(1, "attach")))
-    out = feed(e, tl().add("rotate", 1.0))                      # 6 observations < correction_min_run (8)
+    out = feed(e, tl().add("rotate", 1.0))  # 6 observations < correction_min_run (8)
     assert not guidance_kinds(out) and "misfit_pending" in decisions(out)
 
 
@@ -107,7 +107,7 @@ def test_out_of_order_action_explains_what_the_manual_expects_first():
     assert "correction_order" in guidance_kinds(out)
     assert e.core.guidance.message.startswith("The manual expects you to align")
     assert "before you attach" in e.core.guidance.message
-    assert e.core.steps[1].counts == [0, 0]                      # not credited
+    assert e.core.steps[1].counts == [0, 0]  # not credited
 
 
 def test_unordered_step_accepts_the_same_stream_without_correction():
@@ -116,7 +116,7 @@ def test_unordered_step_accepts_the_same_stream_without_correction():
     assert any(o.credited for o in out) and "correction_order" not in guidance_kinds(out)
 
 
-# ---- 5, 6: low confidence, unknown, ambiguous, tracking -----------------------------------------------------
+# Unusable observations and tracking quality
 def test_low_confidence_is_never_credited_and_triggers_an_unclear_notice():
     e = started(plan(step(1, "attach")))
     out = feed(e, tl().add("attach", 5.0, confidence=0.3))
@@ -151,7 +151,7 @@ def test_unclear_notice_is_rate_limited():
     assert guidance_kinds(out).count("unclear") == 1
 
 
-# ---- 7, 8: multiple expected / alternatives / optional -----------------------------------------------------
+# Multiple, alternative, and optional actions
 def test_multiple_expected_actions_progress_in_order_then_complete():
     e = started(plan(step(1, "pick up", "align")))
     t = tl().add("pick up", 1.0)
@@ -171,10 +171,10 @@ def test_optional_action_is_never_required_and_never_an_error():
     p = plan(step(1, ea("align", optional=True), "attach"))
     e = started(p)
     feed(e, tl().add("attach", 1.0))
-    assert state_of(e) == StepStatus.APPEARS_COMPLETE            # optional align not needed
+    assert state_of(e) == StepStatus.APPEARS_COMPLETE  # optional align not needed
 
     e2 = started(p)
-    out = feed(e2, tl().add("align", 1.6))                       # doing the optional action is fine
+    out = feed(e2, tl().add("align", 1.6))  # doing the optional action is fine
     assert e2.core.steps[1].counts == [1, 0] and "correction_order" not in guidance_kinds(out)
     assert state_of(e2) == StepStatus.ACTIVE
 
@@ -184,7 +184,7 @@ def test_step_with_only_optional_actions_is_manual():
     assert state_of(e) == StepStatus.NEEDS_CONFIRMATION
 
 
-# ---- 10: repeated observations ----------------------------------------------------------------------------
+# Repeated observations
 def test_one_long_run_counts_once_and_a_second_run_counts_again():
     e = started(plan(step(1, ea("attach", min_occurrences=2))))
     t = tl().add("attach", 3.0)
@@ -219,10 +219,10 @@ def test_encouragement_is_rate_limited_but_counting_continues():
         t.add("attach", 1.0).idle(0.6)
     out = feed(e, t)
     assert e.core.steps[1].counts == [2]
-    assert guidance_kinds(out).count("encouragement") == 1       # second credit was within the cooldown
+    assert guidance_kinds(out).count("encouragement") == 1  # second credit was within the cooldown
 
 
-# ---- stuck, manual steps, order groups ------------------------------------------------------------------
+# Stuck sessions, manual steps, and order groups
 def test_stuck_offer_after_long_inactivity_only():
     e = started(plan(step(1, "attach")), stuck_after_s=20.0)
     t = tl().idle(19.0)
@@ -250,7 +250,7 @@ def test_unordered_group_switches_focus_to_the_matching_sibling():
     assert "focus_switch" in guidance_kinds(out)
     assert "any order" in e.core.guidance.message and "appears to be finished" in e.core.guidance.message
     e.confirm()
-    assert e.core.current_step_id == 1                             # the other group member is next, not step 3
+    assert e.core.current_step_id == 1  # the other group member is next, not step 3
 
 
 def test_prerequisites_hold_back_later_steps():
@@ -258,10 +258,10 @@ def test_prerequisites_hold_back_later_steps():
     e = started(p)
     feed(e, tl().add("pick up", 1.0))
     e.confirm()
-    assert e.core.current_step_id == 2                             # 3 is not available until 2 is done
+    assert e.core.current_step_id == 2  # 3 is not available until 2 is done
 
 
-# ---- determinism, timestamps -------------------------------------------------------------------------------
+# Determinism and timestamps
 def test_same_stream_gives_identical_decisions():
     def run():
         e = started()

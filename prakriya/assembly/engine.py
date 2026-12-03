@@ -91,7 +91,7 @@ class AssemblyEngine:
         self.undo_stack = UndoStack(self.cfg.undo_depth)
         self.resets = 0
 
-    # ---- helpers --------------------------------------------------------------------------------------------
+    # Session helpers
     @property
     def status(self) -> SessionStatus:
         return self.core.status
@@ -180,7 +180,7 @@ class AssemblyEngine:
         self.events.add(via, c.last_t, sid)
         return self._advance()
 
-    # ---- session commands -----------------------------------------------------------------------------------
+    # Session commands
     def start(self) -> CommandResult:
         self._need("start", (SessionStatus.IDLE,))
         seq = len(self.events)
@@ -290,7 +290,7 @@ class AssemblyEngine:
         t_now = self.core.last_t
         self.core = entry.state
         self.core.last_t = t_now
-        if entry.consumed_run is not None:       # the undone credit must not be re-earned by the same run
+        if entry.consumed_run is not None:  # the undone credit must not be re-earned by the same run
             verb, t = entry.consumed_run
             self.core.run = RunTracker(verb, self.cfg.min_run_observations, t, True, True)
         self.events.add("undo", t_now, self.core.current_step_id, undone=entry.label)
@@ -313,7 +313,7 @@ class AssemblyEngine:
         return self._result(self._say(G.simple(GuidanceKind.RESET, "Session reset. Say start to begin again.",
                                                "user reset the session")), seq)
 
-    # ---- observations ---------------------------------------------------------------------------------------
+    # Observations
     def observe_many(self, observations: Sequence[Observation]) -> list[ObservationOutcome]:
         """All-or-nothing validation up front (state and timestamps), then in-order processing."""
         if self.core.status == SessionStatus.IDLE:
@@ -534,7 +534,7 @@ class AssemblyEngine:
             c.waiting_since_t = t
             out.decision, out.reason = "confirmation_reprompt", g.reason
 
-    # ---- read-only view -------------------------------------------------------------------------------------
+    # Session state
     def state(self) -> dict:
         c = self.core
         cur = self.current_step

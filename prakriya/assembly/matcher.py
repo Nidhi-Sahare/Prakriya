@@ -20,12 +20,12 @@ from prakriya.schemas import ExpectedAction, Observation, Severity, Step
 
 
 class ObsClass(str, Enum):
-    LOW_TRACKING = "low_tracking"       # pose tracking too poor to trust anything
-    LOW_CONFIDENCE = "low_confidence"   # the model was not sure
-    AMBIGUOUS = "ambiguous"             # the runner-up verb is almost as likely as the top verb
-    IDLE = "idle"                       # confident 'none': no action
-    UNKNOWN = "unknown"                 # confident 'other': an action the vocabulary cannot name
-    ACTION = "action"                   # usable evidence of a named action
+    LOW_TRACKING = "low_tracking"  # pose tracking too poor to trust anything
+    LOW_CONFIDENCE = "low_confidence"  # the model was not sure
+    AMBIGUOUS = "ambiguous"  # the runner-up verb is almost as likely as the top verb
+    IDLE = "idle"  # confident 'none': no action
+    UNKNOWN = "unknown"  # confident 'other': an action the vocabulary cannot name
+    ACTION = "action"  # usable evidence of a named action
 
 
 def classify(obs: Observation, cfg: EngineConfig) -> tuple[ObsClass, str]:
@@ -91,20 +91,20 @@ class RunTracker:
         return []
 
 
-# ---- matching against a step -------------------------------------------------------------------------------------
+# Matching against a step
 
 class MatchKind(str, Enum):
-    CREDIT = "credit"                # counts toward an expected action
-    EXTRA = "extra"                  # matches only actions that are already satisfied
-    OUT_OF_ORDER = "out_of_order"    # matches an action, but the manual requires another one first
-    NO_MATCH = "no_match"            # not an action of this step
+    CREDIT = "credit"  # counts toward an expected action
+    EXTRA = "extra"  # matches only actions that are already satisfied
+    OUT_OF_ORDER = "out_of_order"  # matches an action, but the manual requires another one first
+    NO_MATCH = "no_match"  # not an action of this step
 
 
 @dataclass(frozen=True)
 class Match:
     kind: MatchKind
-    index: Optional[int] = None            # expected-action index credited / matched
-    blocking_index: Optional[int] = None   # for OUT_OF_ORDER: the action that must come first
+    index: Optional[int] = None  # expected-action index credited / matched
+    blocking_index: Optional[int] = None  # for OUT_OF_ORDER: the action that must come first
 
 
 def required(step: Step, index: int) -> int:

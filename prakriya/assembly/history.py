@@ -68,9 +68,9 @@ class ObservationLog:
 
 @dataclass
 class UndoEntry:
-    label: str                 # what the undone event was, e.g. "confirm" or "credit"
-    state: SessionCore         # deep copy of the session core BEFORE the event
-    consumed_run: Optional[tuple[str, float]] = None   # (verb, t) of a credited run, so it cannot re-credit
+    label: str  # what the undone event was, e.g. "confirm" or "credit"
+    state: SessionCore  # deep copy of the session core BEFORE the event
+    consumed_run: Optional[tuple[str, float]] = None  # (verb, t) of a credited run, so it cannot re-credit
 
 
 class UndoStack:

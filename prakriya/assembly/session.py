@@ -12,8 +12,8 @@ from prakriya.schemas import AssemblyPlan, SessionStatus, Step, StepStatus
 @dataclass
 class StepRecord:
     state: StepStatus = StepStatus.PENDING
-    counts: list[int] = field(default_factory=list)      # credited occurrences per expected action
-    finished_via: Optional[str] = None                   # "confirm" | "next" | "skip"
+    counts: list[int] = field(default_factory=list)  # credited occurrences per expected action
+    finished_via: Optional[str] = None  # "confirm" | "next" | "skip"
 
 
 @dataclass
@@ -21,15 +21,15 @@ class SessionCore:
     status: SessionStatus = SessionStatus.IDLE
     current_step_id: Optional[int] = None
     steps: dict[int, StepRecord] = field(default_factory=dict)
-    trail: list[int] = field(default_factory=list)       # finished steps (completed or skipped), oldest first
+    trail: list[int] = field(default_factory=list)  # finished steps (completed or skipped), oldest first
     run: RunTracker = field(default_factory=RunTracker)
     last_t: Optional[float] = None
-    last_activity_t: Optional[float] = None              # last credited occurrence (or first observation on the step)
-    waiting_since_t: Optional[float] = None              # when the engine began waiting for the user's confirmation
+    last_activity_t: Optional[float] = None  # last credited occurrence (or first observation on the step)
+    waiting_since_t: Optional[float] = None  # when the engine began waiting for the user's confirmation
     unclear_since_t: Optional[float] = None
     low_tracking_since_t: Optional[float] = None
     last_emitted: dict[str, float] = field(default_factory=dict)
-    misfit: Optional[dict] = None                        # a mismatching run waiting to be sustained
+    misfit: Optional[dict] = None  # a mismatching run waiting to be sustained
     guidance: Optional[Guidance] = None
 
 

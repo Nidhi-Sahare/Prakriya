@@ -107,7 +107,7 @@ def test_optional_actions_do_not_block_or_count_for_completion():
     s = step(1, ea("align", optional=True), "attach")
     c = new_counts(s)
     assert frontier(s, c) == 1
-    assert match(s, c, "attach").kind == MatchKind.CREDIT      # optional align is not required first
+    assert match(s, c, "attach").kind == MatchKind.CREDIT  # optional align is not required first
     c[1] = 1
     assert satisfied(s, c)
 

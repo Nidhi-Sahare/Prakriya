@@ -31,7 +31,7 @@ def repetition_scores(desc: np.ndarray, history: int, min_gap: int, chunk: int =
         hi = max(lo, b - min_gap)
         if hi <= lo:
             continue
-        sims = desc[a:b] @ desc[lo:hi].T                       # (b-a, hi-lo)
+        sims = desc[a:b] @ desc[lo:hi].T  # (b-a, hi-lo)
         t = np.arange(a, b)[:, None]
         s = np.arange(lo, hi)[None, :]
         eligible = (s >= t - history) & (s <= t - min_gap)

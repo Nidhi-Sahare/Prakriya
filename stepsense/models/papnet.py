@@ -35,7 +35,7 @@ class ProgressHead(nn.Module):
         self.lin = nn.Linear(hidden, 1)
         nn.init.normal_(self.lin.weight, std=0.01)
         if mode == "cumulative":
-            target = 1.0 / float(max(init_steps, 2))       # softplus(b) = 1/init_steps
+            target = 1.0 / float(max(init_steps, 2))  # softplus(b) = 1/init_steps
             nn.init.constant_(self.lin.bias, math.log(math.expm1(target)))
         else:
             nn.init.constant_(self.lin.bias, 0.0)
